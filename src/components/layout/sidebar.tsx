@@ -115,14 +115,18 @@ interface NavItem {
 // below — WhatsApp CRM items vs. the Email Marketing (EMKT Zittex) module.
 const whatsappNavItems: NavItem[] = [
   { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
-  { href: "/inbox", labelKey: "inbox", icon: MessageSquare },
   { href: "/notifications", labelKey: "notifications", icon: Bell },
   { href: "/contacts", labelKey: "contacts", icon: Users },
-  { href: "/pipelines", labelKey: "pipelines", icon: GitBranch },
   { href: "/broadcasts", labelKey: "broadcasts", icon: Radio },
   { href: "/automations", labelKey: "automations", icon: Zap },
   { href: "/flows", labelKey: "flows", icon: Workflow, beta: true },
   { href: "/agents", labelKey: "aiAgents", icon: Bot },
+];
+
+// Always-visible, non-nested entries at the top of the menu.
+const mainNavItems: NavItem[] = [
+  { href: "/inbox", labelKey: "inbox", icon: MessageSquare },
+  { href: "/pipelines", labelKey: "pipelines", icon: GitBranch },
 ];
 
 const emailNavItems: NavItem[] = [
@@ -172,11 +176,21 @@ interface NavGroup {
   items: NavItem[];
   /** True when the current route belongs to this group (opens it by default). */
   match: (pathname: string) => boolean;
+  /** Render the items directly, without a collapsible header or indent. */
+  flat?: boolean;
 }
 
 // One sidebar, three collapsible modules. The group that owns the current
 // route opens automatically; the user can open/close any of them.
 const navGroups: NavGroup[] = [
+  {
+    id: "main",
+    labelKey: "inbox",
+    icon: MessageSquare,
+    items: mainNavItems,
+    match: () => true,
+    flat: true,
+  },
   {
     id: "whatsapp",
     labelKey: "groupWhatsapp",
@@ -185,7 +199,9 @@ const navGroups: NavGroup[] = [
     match: (p) =>
       !p.startsWith("/email") &&
       !p.startsWith("/social") &&
-      !p.startsWith("/settings"),
+      !p.startsWith("/settings") &&
+      !p.startsWith("/inbox") &&
+      !p.startsWith("/pipelines"),
   },
   {
     id: "email",
@@ -215,6 +231,7 @@ interface SidebarProps {
 
 import { useTranslations } from "next-intl";
 import { LanguageToggle } from "@/components/layout/language-toggle";
+import { ModeToggle } from "@/components/layout/mode-toggle";
 import { AccountSwitcher } from "@/components/layout/account-switcher";
 
 export function Sidebar({ open = false, onClose }: SidebarProps) {
@@ -315,8 +332,10 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
 
         {/* Language toggle — its own row, independent of the logo row's
             and nav list's flex layouts so it can't disturb either. */}
-        <div className="flex shrink-0 items-center justify-center border-b border-border px-4 py-2">
+        <div className="flex shrink-0 items-center justify-center gap-3 border-b border-border px-4 py-2">
           <LanguageToggle />
+          {/* Light / dark mode, also reachable from the header. */}
+          <ModeToggle />
         </div>
 
         {/* Agency / subaccount switcher (hidden for solo users). */}
@@ -329,6 +348,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
             const groupOpen = openGroups[group.id] ?? group.match(pathname);
             return (
             <div key={group.id}>
+              {group.flat ? null : (
               <button
                 type="button"
                 onClick={() =>
@@ -346,8 +366,14 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                   )}
                 />
               </button>
+              )}
               {groupOpen && (
-          <ul className="ml-4 mt-1 flex flex-col gap-1 border-l border-border pl-2">
+          <ul
+            className={cn(
+              "flex flex-col gap-1",
+              !group.flat && "ml-4 mt-1 border-l border-border pl-2",
+            )}
+          >
             {group.items.map((item) => {
               // "/dashboard" and "/email" are each their section's index
               // route — other items in the same section start with that
