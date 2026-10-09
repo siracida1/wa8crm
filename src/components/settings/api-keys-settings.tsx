@@ -140,6 +140,8 @@ export function ApiKeysSettings() {
         title={t('title')}
         description={
           t.rich('description', {
+            // Literal "<key>": entities like &lt; are not decoded in messages.
+            keyPlaceholder: '<key>',
             apiCode: (chunks: React.ReactNode) => <code className="text-xs">{chunks}</code>,
             headerCode: (chunks: React.ReactNode) => <code className="text-xs">{chunks}</code>
           })
