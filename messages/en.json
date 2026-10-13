@@ -14,6 +14,10 @@
     "noAccount": "Don't have an account?",
     "createAccount": "Create account"
   },
+  "Common": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
   "Notifications": {
     "title": "Notifications",
     "subtitle": "Conversations other teammates assign to you show up here.",

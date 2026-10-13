@@ -14,6 +14,10 @@
     "noAccount": "¿No tienes una cuenta?",
     "createAccount": "Crear cuenta"
   },
+  "Common": {
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña"
+  },
   "Notifications": {
     "title": "Notificaciones",
     "subtitle": "Aquí aparecen las conversaciones que otros compañeros te asignan.",
