@@ -22,6 +22,23 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
 
+  // Desktop-only: hide the whole sidebar to give the page the full width.
+  // Remembered per browser; read after mount to avoid a hydration mismatch.
+  const [sidebarHidden, setSidebarHidden] = useState(false);
+  useEffect(() => {
+    try {
+      setSidebarHidden(localStorage.getItem("sidebarHidden") === "1");
+    } catch {}
+  }, []);
+  const toggleSidebarHidden = useCallback(() => {
+    setSidebarHidden((h) => {
+      try {
+        localStorage.setItem("sidebarHidden", h ? "0" : "1");
+      } catch {}
+      return !h;
+    });
+  }, []);
+
   useEffect(() => {
     if (!loading && !user) {
       router.push("/login");
@@ -47,9 +64,16 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
           signed in. Headless — renders nothing. */}
       <PresenceHeartbeat />
       <PlatformThemeSync />
-      <Sidebar open={sidebarOpen} onClose={closeSidebar} />
+      <Sidebar
+        open={sidebarOpen}
+        onClose={closeSidebar}
+        hiddenOnDesktop={sidebarHidden}
+      />
       <div className="flex flex-1 flex-col overflow-hidden">
-        <Header onOpenSidebar={() => setSidebarOpen(true)} />
+        <Header
+          onOpenSidebar={() => setSidebarOpen(true)}
+          onToggleSidebar={toggleSidebarHidden}
+        />
         {/* Thinner horizontal padding on mobile so cards have room to breathe. */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6">
           {/* Above every page: writes are being rejected and here's why.

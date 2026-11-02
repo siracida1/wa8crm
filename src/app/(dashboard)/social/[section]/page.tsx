@@ -35,7 +35,7 @@ export default async function SocialSectionPage({
   return (
     <div
       className="overflow-hidden rounded-lg border border-border bg-background"
-      style={{ height: "calc(100vh - 7.5rem)" }}
+      style={{ height: "calc(100vh - 6rem)" }}
     >
       <iframe
         src={`${POSTIZ_URL}${path}`}

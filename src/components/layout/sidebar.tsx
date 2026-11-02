@@ -227,6 +227,8 @@ interface SidebarProps {
   /** Controlled on mobile by the Header's hamburger button. Ignored on lg+. */
   open?: boolean;
   onClose?: () => void;
+  /** Desktop only: collapse the whole sidebar (toggled from the Header). */
+  hiddenOnDesktop?: boolean;
 }
 
 import { useTranslations } from "next-intl";
@@ -234,7 +236,11 @@ import { LanguageToggle } from "@/components/layout/language-toggle";
 import { ModeToggle } from "@/components/layout/mode-toggle";
 import { AccountSwitcher } from "@/components/layout/account-switcher";
 
-export function Sidebar({ open = false, onClose }: SidebarProps) {
+export function Sidebar({
+  open = false,
+  onClose,
+  hiddenOnDesktop = false,
+}: SidebarProps) {
   const t = useTranslations("Sidebar");
   const pathname = usePathname();
   const { profile, profileLoading, account, accountRole, signOut } = useAuth();
@@ -306,6 +312,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
           open ? "translate-x-0" : "-translate-x-full",
           // Desktop: static, always visible — reset all the mobile framing.
           "lg:static lg:z-0 lg:w-60 lg:translate-x-0 lg:transition-none",
+          hiddenOnDesktop && "lg:hidden",
         )}
         aria-label="Primary"
       >
@@ -334,8 +341,6 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
             and nav list's flex layouts so it can't disturb either. */}
         <div className="flex shrink-0 items-center justify-center gap-3 border-b border-border px-4 py-2">
           <LanguageToggle />
-          {/* Light / dark mode, also reachable from the header. */}
-          <ModeToggle />
         </div>
 
         {/* Agency / subaccount switcher (hidden for solo users). */}
@@ -518,8 +523,10 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
               ) : null}
             </div>
           ) : null}
+          {/* User menu + light/dark toggle, side by side. */}
+          <div className="flex items-center gap-1">
           <DropdownMenu>
-            <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-muted/60 focus:bg-muted/60 focus:outline-none data-popup-open:bg-muted/60">
+            <DropdownMenuTrigger className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-muted/60 focus:bg-muted/60 focus:outline-none data-popup-open:bg-muted/60">
               <Avatar className="size-8 shrink-0">
                 {profile?.avatar_url ? (
                   <AvatarImage
@@ -582,6 +589,8 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          <ModeToggle />
+          </div>
         </div>
       </aside>
     </>

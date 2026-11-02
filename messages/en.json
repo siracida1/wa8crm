@@ -1,4 +1,29 @@
 {
+  "ForgotPassword": {
+    "title": "Reset password",
+    "desc": "Enter your email and we'll send you a reset link",
+    "emailLabel": "Email",
+    "send": "Send reset link",
+    "sending": "Sending...",
+    "checkTitle": "Check your email",
+    "checkDesc": "We've sent a password reset link to {email}. Check your inbox and spam folder.",
+    "back": "Back to sign in",
+    "linkError": "The link is invalid or has expired. Request a new one."
+  },
+  "ResetPassword": {
+    "title": "Choose a new password",
+    "desc": "Enter your new password to access the system",
+    "newLabel": "New password",
+    "confirmLabel": "Confirm password",
+    "submit": "Save password",
+    "saving": "Saving...",
+    "tooShort": "Password must be at least {min} characters",
+    "mismatch": "Passwords do not match",
+    "doneTitle": "Password updated",
+    "doneDesc": "Taking you to the dashboard...",
+    "noSession": "The link is invalid or has expired.",
+    "requestNew": "Request a new link"
+  },
   "LoginPage": {
     "titleAccept": "Sign in to accept",
     "titleWelcome": "Welcome back",
@@ -152,6 +177,7 @@
     "automations": "Automations",
     "settings": "Settings",
     "openMenu": "Open menu",
+    "toggleSidebar": "Show or hide the side menu",
     "openAccountMenu": "Open account menu",
     "platformWhatsapp": "WhatsApp",
     "platformEmail": "Email Marketing",

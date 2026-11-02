@@ -1,4 +1,29 @@
 {
+  "ForgotPassword": {
+    "title": "Restablecer contraseña",
+    "desc": "Ingresa tu email y te enviaremos un enlace para restablecerla",
+    "emailLabel": "Email",
+    "send": "Enviar enlace",
+    "sending": "Enviando...",
+    "checkTitle": "Revisa tu email",
+    "checkDesc": "Enviamos un enlace para restablecer la contraseña a {email}. Revisa tu bandeja de entrada y la carpeta de spam.",
+    "back": "Volver a iniciar sesión",
+    "linkError": "El enlace no es válido o ya venció. Pide uno nuevo."
+  },
+  "ResetPassword": {
+    "title": "Elige una contraseña nueva",
+    "desc": "Escribe tu nueva contraseña para ingresar al sistema",
+    "newLabel": "Contraseña nueva",
+    "confirmLabel": "Repetir contraseña",
+    "submit": "Guardar contraseña",
+    "saving": "Guardando...",
+    "tooShort": "La contraseña debe tener al menos {min} caracteres",
+    "mismatch": "Las contraseñas no coinciden",
+    "doneTitle": "Contraseña actualizada",
+    "doneDesc": "Te estamos llevando al panel...",
+    "noSession": "El enlace no es válido o ya venció.",
+    "requestNew": "Pedir un enlace nuevo"
+  },
   "LoginPage": {
     "titleAccept": "Iniciar sesión para aceptar",
     "titleWelcome": "Bienvenido de nuevo",
@@ -152,6 +177,7 @@
     "automations": "Automatizaciones",
     "settings": "Configuración",
     "openMenu": "Abrir menú",
+    "toggleSidebar": "Mostrar u ocultar el menú lateral",
     "openAccountMenu": "Abrir menú de cuenta",
     "platformWhatsapp": "WhatsApp",
     "platformEmail": "Email Marketing",
