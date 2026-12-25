@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  SUBACCOUNT_HOME,
+  isSubaccountPathAllowed,
+} from "@/lib/subaccount-modules";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
@@ -14,8 +18,17 @@ import { PlatformThemeSync } from "@/components/layout/platform-theme-sync";
 // client components can't export Next's metadata object.
 
 function DashboardShellInner({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, account, profileLoading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
+
+  // Subaccounts only get email inbox, email marketing and pipelines:
+  // send them home when they land on (or type the URL of) anything else.
+  const isSubaccount = !!account?.parent_account_id;
+  useEffect(() => {
+    if (profileLoading || !isSubaccount) return;
+    if (!isSubaccountPathAllowed(pathname)) router.replace(SUBACCOUNT_HOME);
+  }, [profileLoading, isSubaccount, pathname, router]);
 
   // Sidebar drawer state — only used on mobile. On lg+ the sidebar is
   // always visible and this stays at `false` (ignored by the component).

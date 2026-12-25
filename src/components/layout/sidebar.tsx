@@ -244,6 +244,20 @@ export function Sidebar({
   const t = useTranslations("Sidebar");
   const pathname = usePathname();
   const { profile, profileLoading, account, accountRole, signOut } = useAuth();
+  // Subaccounts only see Pipelines (+ Contacts) and the Email module.
+  const isSubaccount = !!account?.parent_account_id;
+  const visibleGroups: NavGroup[] = isSubaccount
+    ? [
+        {
+          ...navGroups[0],
+          items: [
+            mainNavItems.find((i) => i.href === "/pipelines")!,
+            whatsappNavItems.find((i) => i.href === "/contacts")!,
+          ],
+        },
+        navGroups.find((g) => g.id === "email")!,
+      ]
+    : navGroups;
   const totalUnread = useTotalUnread();
   const unreadNotifications = useUnreadNotifications();
   // Only surface the account-name strip when it actually carries
@@ -319,7 +333,10 @@ export function Sidebar({
         {/* Logo row. On mobile we put a close button here; on desktop the
             close button is hidden since the sidebar is always-visible. */}
         <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-4">
-          <Link href="/dashboard" className="flex items-center gap-2">
+          <Link
+            href={isSubaccount ? "/email/inbox" : "/dashboard"}
+            className="flex items-center gap-2"
+          >
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <MessageSquare className="h-4 w-4" />
             </div>
@@ -349,7 +366,7 @@ export function Sidebar({
         {/* Main navigation */}
         <nav className="flex-1 overflow-y-auto px-3 py-4">
           <div className="flex flex-col gap-2">
-          {navGroups.map((group) => {
+          {visibleGroups.map((group) => {
             const groupOpen = openGroups[group.id] ?? group.match(pathname);
             return (
             <div key={group.id}>

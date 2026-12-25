@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/automations/admin-client'
 
@@ -6,7 +7,9 @@ import { supabaseAdmin } from '@/lib/automations/admin-client'
 // delivery, not that it actually reached the inbox. Brevo tracks what
 // happens next (hard bounce, spam complaint, blocked) and calls this URL.
 // Configure it per-account in Brevo → Settings → Webhooks as:
-//   https://wa.zittex.com/api/email/brevo-webhook?account=<accountId>
+//   https://hub.zittex.com/api/email/brevo-webhook?account=<accountId>&token=<token>
+// where <token> = HMAC-SHA256(ENCRYPTION_KEY, "brevo-webhook:<accountId>") in hex
+// (without it anyone who knows an account id could unsubscribe its recipients).
 // A hard bounce or spam complaint auto-unsubscribes the address so no
 // future campaign/sequence ever sends to it again.
 
@@ -23,6 +26,16 @@ export async function POST(request: Request) {
   const accountId = searchParams.get('account')
   if (!accountId) {
     return NextResponse.json({ error: 'Falta ?account=<accountId> en la URL del webhook' }, { status: 400 })
+  }
+
+  const key = process.env.ENCRYPTION_KEY
+  if (!key) return NextResponse.json({ error: 'webhook not configured' }, { status: 503 })
+  const expected = Buffer.from(
+    createHmac('sha256', key).update(`brevo-webhook:${accountId}`).digest('hex'),
+  )
+  const supplied = Buffer.from(searchParams.get('token') ?? '')
+  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
   const body = await request.json().catch(() => null)

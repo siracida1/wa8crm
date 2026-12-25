@@ -57,6 +57,15 @@ export async function GET(request: NextRequest) {
     const ctx = await getCurrentAccount();
     const admin = supabaseAdmin();
 
+    // Subaccounts don't get the Social module (email inbox, email
+    // marketing and pipelines only).
+    const { data: acct } = await admin
+      .from("accounts")
+      .select("parent_account_id")
+      .eq("id", ctx.accountId)
+      .maybeSingle();
+    if (acct?.parent_account_id) return redirectTo("/email/inbox");
+
     let { data: link } = await admin
       .from("account_social")
       .select("postiz_user_id")
